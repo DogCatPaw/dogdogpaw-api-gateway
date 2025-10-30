@@ -23,6 +23,7 @@ import { AdminModule } from './admin/admin.module';
 import { IndexerModule } from './indexer/indexer.module';
 import { ChatModule } from './chat/chat.module';
 import { FaucetModule } from './faucet/faucet.module';
+import { HealthController } from './health/health.controller';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { FaucetModule } from './faucet/faucet.module';
     ChatModule,
     FaucetModule,
   ],
+  controllers:[HealthController],
   providers: [{
     provide: APP_INTERCEPTOR,
     useClass: ResponseTimeInterceptor
