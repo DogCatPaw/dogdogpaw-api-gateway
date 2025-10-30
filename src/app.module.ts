@@ -67,7 +67,7 @@ import { HealthController } from './health/health.controller';
     ChatModule,
     FaucetModule,
   ],
-  controllers:[HealthController, AppController],
+  controllers:[HealthController],
   providers: [{
     provide: APP_INTERCEPTOR,
     useClass: ResponseTimeInterceptor
