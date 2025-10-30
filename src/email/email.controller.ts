@@ -14,7 +14,7 @@ import {
   VerifyEmailCodeResponseDto
 } from './dto/verify-email-code.dto';
 
-@Controller('email')
+@Controller('api/email')
 @ApiBearerAuth('access-token')
 @ApiTags('Email')
 export class EmailController {

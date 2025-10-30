@@ -26,7 +26,7 @@ import { SpringAuthGuard } from 'src/auth/guard/spring-auth-guard';
 
 @ApiTags('Pet')
 @ApiBearerAuth('access-token')
-@Controller('pet')
+@Controller('/api/pet')
 export class PetController {
   constructor(
     private readonly petService: PetService,

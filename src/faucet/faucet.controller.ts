@@ -7,7 +7,7 @@ import { GetBalanceDto } from './dto/get-balance.dto';
 import { GetHistoryDto } from './dto/get-history.dto';
 import { DIDAuthGuard } from 'src/auth/guard/did-auth-guard';
 
-@Controller('faucet')
+@Controller('/api/faucet')
 @ApiTags('Faucet')
 export class FaucetController {
   constructor(private faucetProxyService: FaucetProxyService) {}

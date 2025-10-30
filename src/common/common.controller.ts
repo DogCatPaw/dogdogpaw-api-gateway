@@ -4,7 +4,7 @@ import { CommonService } from "./common.service";
 import { DIDAuthGuard } from "../auth/guard/did-auth-guard";
 import { PresignedUrlResponseDto } from "./dto/presigned-url.dto";
 
-@Controller('common')
+@Controller('api/common')
 @UseGuards(DIDAuthGuard)
 @ApiBearerAuth('access-token')
 @ApiTags('Common')
