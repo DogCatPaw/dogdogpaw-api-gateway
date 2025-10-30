@@ -101,7 +101,7 @@ async function bootstrap() {
     },
   });
 
-  await app.listen(3001);
+  await app.listen(3000);
   console.log(`did-api-gateway is listening on: ${await app.getUrl()}`);
 }
 bootstrap();
