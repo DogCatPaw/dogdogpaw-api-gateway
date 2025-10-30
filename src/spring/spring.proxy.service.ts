@@ -170,6 +170,15 @@ export class SpringProxyService {
     return this.proxyToSpring('get', '/api/pet', undefined, undefined, headers);
   }
 
+  // ==================== Member API ====================
+  async getMemberProfile(headers?: any) {
+    return this.proxyToSpring('get', '/api/member/profile', undefined, undefined, headers);
+  }
+
+  async getMemberStories(queryParams: any, headers?: any) {
+    return this.proxyToSpring('get', '/api/member/stories', undefined, queryParams, headers);
+  }
+
   // ==================== VC Sync API ====================
   async syncVc(data: VcSyncDto) {
     return this.proxyToSpring('post', '/api/vc/sync', data);

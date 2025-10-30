@@ -109,6 +109,147 @@ Spring Backend (this endpoint):
     return this.springProxyService.getMyPets(walletAddress);
   }
 
+  // ========== Member API ==========
+
+  @Get('member/profile')
+  @UseGuards(SpringAuthGuard)
+  @ApiBearerAuth('access-token')
+  @ApiOperation({
+    summary: 'Get My Profile (My Page)',
+    description: `
+**Retrieve authenticated user's profile information**
+
+This endpoint returns the profile information of the authenticated user. Used for displaying user info at the top of the my page.
+
+**Returned Profile Information:**
+- \`walletAddress\`: User's wallet address (unique identifier)
+- \`profileImage\`: URL to user's profile image
+- \`username\`: User's real name
+- \`nickname\`: User's display nickname
+- \`phoneNumber\`: User's phone number
+- \`createdAt\`: Account creation timestamp
+
+**Use Cases:**
+- Display user profile on my page
+- Show user information in settings
+- Verify current user identity
+- Display account creation date
+
+**Example Usage:**
+\`\`\`javascript
+const profile = await fetch('/api/member/profile', {
+  headers: { 'Authorization': 'Bearer ' + accessToken }
+});
+// Returns: { walletAddress, profileImage, username, nickname, phoneNumber, createdAt }
+\`\`\`
+
+**Authentication Required:**
+- Returns profile of the authenticated user only
+- No query parameters needed (uses wallet address from auth token)
+    `,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile retrieved successfully',
+    schema: {
+      properties: {
+        isSuccess: { type: 'boolean', example: true },
+        status: { type: 'string', example: '200 OK' },
+        code: { type: 'string', example: 'COMMON201' },
+        message: { type: 'string', example: '성공입니다' },
+        result: {
+          type: 'object',
+          properties: {
+            walletAddress: { type: 'string', example: '0x1234567890abcdef1234567890abcdef12345678' },
+            profileImage: { type: 'string', example: 'https://example.com/profile.jpg' },
+            username: { type: 'string', example: '홍길동' },
+            nickname: { type: 'string', example: '댕냥집사' },
+            phoneNumber: { type: 'string', example: '010-1234-5678' },
+            createdAt: { type: 'string', format: 'date-time', example: '2025-01-15T10:30:00Z' }
+          }
+        }
+      }
+    }
+  })
+  @ApiResponse({ status: 401, description: 'Unauthorized - Invalid or expired token' })
+  @ApiResponse({ status: 404, description: 'Not Found - Member does not exist' })
+  async getMemberProfile(@WalletAddress() walletAddress: string) {
+    return this.springProxyService.getMemberProfile(walletAddress);
+  }
+
+  @Get('member/stories')
+  @UseGuards(SpringAuthGuard)
+  @ApiBearerAuth('access-token')
+  @ApiOperation({
+    summary: 'Get My Stories (My Page)',
+    description: `
+**Retrieve all stories written by the authenticated user**
+
+This endpoint returns stories created by the authenticated user, filtered by type. Used for displaying user's content in their profile/my page.
+
+**Story Types:**
+- \`DAILY\`: Daily stories (일상 일지)
+- \`REVIEW\`: Adoption review stories (입양 후기)
+- \`ADOPTION\`: Adoption posts (입양 공고)
+- \`DONATION\`: Donation posts (후원 공고)
+
+**Pagination:**
+- Uses cursor-based pagination
+- \`cursor\`: The ID of the last story from previous page
+- \`size\`: Number of stories per page (default: 9, max: 50)
+
+**Returned Story Information:**
+- Story ID, title, content preview
+- Story type (DAILY, REVIEW, ADOPTION, DONATION)
+- Pet information (name, breed, profile image)
+- Images attached to story
+- Like count and comment count
+- Creation timestamp
+- Member information (profile, nickname)
+
+**Use Cases:**
+- Display user's story list in my page
+- Filter by story type
+- Show user's contributions to the community
+- Manage own stories (edit/delete)
+
+**Example Usage:**
+\`\`\`javascript
+// Get all user's daily stories
+const dailyStories = await fetch('/api/member/stories?type=DAILY&size=10', {
+  headers: { 'Authorization': 'Bearer ' + accessToken }
+});
+
+// Get user's adoption reviews
+const reviews = await fetch('/api/member/stories?type=REVIEW&cursor=123&size=10', {
+  headers: { 'Authorization': 'Bearer ' + accessToken }
+});
+\`\`\`
+
+**Authentication Required:**
+- Returns only stories created by the authenticated user
+    `,
+  })
+  @ApiQuery({ name: 'cursor', required: false, type: Number, description: 'Cursor for pagination (last story ID from previous page)' })
+  @ApiQuery({ name: 'size', required: false, type: Number, description: 'Number of stories per page (default: 9, max: 50)' })
+  @ApiQuery({
+    name: 'type',
+    required: false,
+    type: String,
+    description: 'Filter by story type',
+    enum: ['DAILY', 'REVIEW', 'ADOPTION', 'DONATION']
+  })
+  @ApiResponse({ status: 200, description: 'User stories retrieved successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized - Invalid or expired token' })
+  async getMemberStories(
+    @Query('cursor') cursor?: number,
+    @Query('size') size?: number,
+    @Query('type') type?: string,
+    @WalletAddress() walletAddress?: string
+  ) {
+    return this.springProxyService.getMemberStories({ cursor, size, type }, walletAddress);
+  }
+
   // ========== Adoption Post API ==========
 
   @Get('adoption')
@@ -996,15 +1137,18 @@ Browse all adoption review stories shared by guardians who have adopted pets, so
 - Public endpoint - inspire potential adopters
     `,
   })
+  @ApiQuery({ name: 'walletAddress', required: false, type: String, description: 'Wallet address for filtering user-specific reviews' })
+  @ApiQuery({ name: 'keyword', required: false, type: String, description: 'Search keyword for filtering reviews' })
   @ApiQuery({ name: 'cursorId', required: false, type: Number, description: 'Cursor for pagination (last review ID)' })
-  @ApiQuery({ name: 'size', required: false, type: Number, description: 'Number of reviews per page (default: 10, max: 50)' })
+  @ApiQuery({ name: 'size', required: false, type: Number, description: 'Number of reviews per page (default: 9, max: 50)' })
   @ApiResponse({ status: 200, description: 'Adoption reviews retrieved successfully' })
   async getReviewStories(
-    @WalletAddress() walletAddress: string,
+    @Query('walletAddress') walletAddress?: string,
+    @Query('keyword') keyword?: string,
     @Query('cursorId') cursorId?: number,
     @Query('size') size?: number,
   ) {
-    return this.springProxyService.getReviewStories({ cursorId, size }, walletAddress);
+    return this.springProxyService.getReviewStories({ walletAddress, keyword, cursorId, size });
   }
 
   @Get('story/review/:reviews')
@@ -2910,4 +3054,10 @@ const nextPage = await fetch('/api/shelter?cursor=123&size=10');
   ) {
     return this.springProxyService.getShelters({ cursor, size, region, district, keyword });
   }
+
+
+
+
+
+  
 }
