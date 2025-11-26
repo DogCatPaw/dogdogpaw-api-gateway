@@ -1,10 +1,10 @@
-# 🐾 멍냥포 API Gateway
+# 멍냥포 API Gateway
 
 멍냥포(DogCatPaw) 플랫폼의 **단일 진입점(Single Entry Point)** 역할을 하는 API Gateway입니다.
 
 펫의 비문(Nose Print)을 활용한 **DID(Decentralized Identifier)** 기반 신원 관리 시스템으로, **Hyperledger Besu** 블록체인을 신뢰의 원천으로 사용합니다.
 
-## 📋 목차
+## 목차
 
 - [프로젝트 개요](#프로젝트-개요)
 - [핵심 개념](#핵심-개념)
@@ -53,7 +53,6 @@ Hyperledger Besu (블록체인)
     Smart Contracts
     - PetDIDRegistry
     - GuardianRegistry
-    - ShelterRegistry
         ↓
     On-chain 상태가 모든 서비스의 진실의 원천
 ```
@@ -89,12 +88,12 @@ Hyperledger Besu (블록체인)
         │             │ │             │ │             │ │             │ │             │
         │   [gRPC]    │ │   [gRPC]    │ │   [HTTP]    │ │   [gRPC]    │ │   [gRPC]    │
         └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘
-                               │               │               │               │
-                               ▼               ▼               ▼               ▼
-                        ┌───────────┐   ┌───────────┐   ┌───────────┐   ┌───────────┐
-                        │ PostgreSQL│   │   MySQL   │   │ PostgreSQL│   │ PostgreSQL│
-                        │ (Indexer) │   │ (Spring)  │   │   (VC)    │   │   (ML)    │
-                        └───────────┘   └───────────┘   └───────────┘   └───────────┘
+                               │               │               │               
+                               ▼               ▼               ▼               
+                        ┌───────────┐   ┌───────────┐   ┌───────────┐   
+                        │ PostgreSQL│   │   MySQL   │   │ PostgreSQL│   
+                        │ (Indexer) │   │ (Spring)  │   │   (VC)    │   
+                        └───────────┘   └───────────┘   └───────────┘   
 
         ┌───────────────────────────────────────────────────────────────────┐
         │                          Redis Cluster                             │
@@ -122,7 +121,6 @@ Hyperledger Besu (블록체인)
         │    │   Smart Contracts:                                        │   │
         │    │   - PetDIDRegistry                                        │   │
         │    │   - GuardianRegistry                                      │   │
-        │    │   - ShelterRegistry                                       │   │
         │    └──────────────────────────────────────────────────────────┘   │
         └───────────────────────────────────────────────────────────────────┘
 
