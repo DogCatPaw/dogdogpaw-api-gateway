@@ -34,26 +34,6 @@ export class AuthController {
   @Post('challenge')
   @ApiOperation({
     summary: 'Step 1: Get Challenge for Wallet Signature',
-    description: `
-**DID-based Authentication Flow - Step 1**
-
-Request a challenge message to sign with your wallet. This endpoint also returns VP (Verifiable Presentation) signing data if the user has any Verifiable Credentials.
-
-**CRITICAL: Wallet Address Format**
-- ⚠️ Wallet address MUST be lowercase
-- ❌ WRONG: "0xE9ebc691cCFB15Cb4bf31Af83c624b7020f0d2C0"
-- ✅ CORRECT: "0xe9ebc691ccfb15cb4bf31af83c624b7020f0d2c0"
-
-**Flow:**
-1. Send wallet address (lowercase)
-2. Receive challenge string + VP signing data (if VCs exist)
-3. Sign both:
-   - Challenge with wallet.signMessage(challenge)
-   - VP messageHash with wallet.signMessage(messageHash)
-4. Submit signatures to /api/auth/login
-
-**Challenge Expiration:** 5 minutes (300 seconds)
-    `,
   })
   @ApiBody({ type: ChallengeRequestDto })
   @ApiResponse({
@@ -109,38 +89,6 @@ Request a challenge message to sign with your wallet. This endpoint also returns
   @Post('login')
   @ApiOperation({
     summary: 'Step 2: Login with Wallet Signature and VP',
-    description: `
-**DID-based Authentication Flow - Step 2**
-
-Verify wallet signature and create authenticated session. If user has VCs, also verifies VP signature and creates VP JWT.
-
-**CRITICAL: Wallet Address Format**
-- ⚠️ Wallet address MUST be lowercase
-- Backend normalizes all addresses to lowercase for comparison
-- Mixed-case addresses will result in "wallet not found" error
-
-**Request Flow:**
-1. Submit signed challenge from Step 1
-2. Submit VP signature (if you received vpSigningData in Step 1)
-3. Receive access token + refresh token + VP JWT
-4. Store tokens securely (localStorage or httpOnly cookies)
-
-**Authentication:**
-- Access Token: Use in Authorization header for API calls
-- Refresh Token: Use to obtain new access token when expired
-- VP JWT: Verifiable Presentation (EMPTY if no VCs)
-
-**Success Response:**
-- accessToken: JWT for API authentication
-- refreshToken: Token to refresh session
-- vpJwt: Verifiable Presentation JWT
-- profile: User profile including guardian info and VC count
-
-**Next Steps:**
-- Store tokens securely
-- Use accessToken in Authorization: Bearer {token} header
-- Check profile.guardianInfo to determine if guardian registration needed
-    `,
   })
   @ApiBody({ type: LoginRequestDto })
   @ApiResponse({
@@ -270,33 +218,6 @@ Verify wallet signature and create authenticated session. If user has VCs, also 
   @ApiBearerAuth('access-token')
   @ApiOperation({
     summary: 'Get User Profile',
-    description: `
-**Get Authenticated User Profile**
-
-Retrieve complete user profile including:
-- DID and wallet address
-- Guardian registration status and info
-- Verifiable Credentials count (total, pets, identity)
-- List of owned pets with VC data
-
-**Authentication Required:**
-- Include access token in Authorization header
-- Format: "Authorization: Bearer {accessToken}"
-
-**Profile Information:**
-- did: Decentralized Identifier
-- walletAddress: Ethereum wallet address
-- isGuardian: Whether user is registered as guardian
-- guardianInfo: Guardian details (null if not registered)
-- credentials: VC statistics breakdown
-- pets: Array of owned pets with VC info
-
-**Use Cases:**
-- Check guardian registration status
-- Display user dashboard
-- Show owned pets list
-- Verify VC ownership
-    `,
   })
   @ApiResponse({
     status: 200,
@@ -389,31 +310,6 @@ Retrieve complete user profile including:
   @ApiBearerAuth('access-token')
   @ApiOperation({
     summary: 'Logout Current Session',
-    description: `
-**Logout from Current Device/Session**
-
-Revoke the current access token and associated VP. This only logs out the current session.
-
-**What Happens:**
-- Current access token is blocked and cannot be reused
-- Associated VP JWT is deleted
-- VP verification cache is cleared
-- Other sessions on different devices remain active
-
-**Authentication Required:**
-- Include current access token in Authorization header
-- Format: "Authorization: Bearer {accessToken}"
-
-**Use Cases:**
-- User logs out from current device
-- Switch accounts on same device
-- Security: Revoke compromised session
-
-**Note:**
-- To logout from all devices, use POST /api/auth/logout-all
-- Tokens cannot be reused after logout
-- User must login again to get new tokens
-    `,
   })
   @ApiResponse({
     status: 200,
@@ -448,37 +344,6 @@ Revoke the current access token and associated VP. This only logs out the curren
   @ApiBearerAuth('access-token')
   @ApiOperation({
     summary: 'Logout All Sessions',
-    description: `
-**Logout from All Devices/Sessions**
-
-Revoke ALL access tokens and VPs for this wallet address. This logs out all sessions on all devices.
-
-**What Happens:**
-- ALL access tokens for this wallet are blocked
-- ALL associated VPs are deleted
-- User is logged out from all devices (mobile, desktop, tablet, etc.)
-- All active sessions are terminated
-
-**Authentication Required:**
-- Include access token in Authorization header
-- Format: "Authorization: Bearer {accessToken}"
-
-**Use Cases:**
-- Security: Suspect account compromise
-- User wants fresh start on all devices
-- Lost device - revoke all sessions remotely
-- Change wallet password/keys
-
-**Important:**
-- This is irreversible - all active sessions will be terminated
-- User must login again on ALL devices
-- Cannot recover previous sessions
-- Use with caution
-
-**Note:**
-- For single device logout, use POST /api/auth/logout
-- Recommended after security incidents
-    `,
   })
   @ApiResponse({
     status: 200,
@@ -508,38 +373,6 @@ Revoke ALL access tokens and VPs for this wallet address. This logs out all sess
   @Public()
   @ApiOperation({
     summary: 'Refresh Access Token',
-    description: `
-**Refresh Access Token**
-
-Use your refresh token to obtain a new access token. The refresh token remains valid and can be reused until it expires.
-
-**How It Works:**
-1. Send your refresh token
-2. System validates the refresh token
-3. New access token is issued
-4. **Same refresh token can be used again** (until it expires in 7 days)
-
-**When to Use:**
-- When your access token expires (24 hours)
-- Before making API calls with an expired token
-- Implement automatic refresh in your frontend
-
-**Token Lifecycle:**
-- Access Token: 24 hours (short-lived, frequently refreshed)
-- Refresh Token: 7 days (long-lived, reusable)
-
-**Response:**
-- accessToken: New JWT for API calls (24h validity)
-- Same refresh token can continue to be used
-
-**Error Cases:**
-- Invalid refresh token → 401 Unauthorized
-- Expired refresh token → 401 Unauthorized (re-login required)
-
-**Security Note:**
-- If you suspect your refresh token is compromised, use logout-all endpoint
-- Refresh token is stored in Redis and validated on each use
-    `,
   })
   @ApiBody({ type: RefreshRequestDto })
   @ApiResponse({
